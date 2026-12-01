@@ -19,7 +19,6 @@ func main() {
 	}
 
 	cfg, err := config.Load()
-
 	if err != nil {
 		log.Fatalf("load configuration: %v", err)
 	}
@@ -32,7 +31,7 @@ func main() {
 
 	fmt.Printf("Starting Rook Note API on %s", server.Addr)
 
-	if err := server.ListenAndServe(); err != nil {
-		log.Fatal(err)
+	if err := serve(server); err != nil {
+		log.Fatalf("server: %v", err)
 	}
 }
