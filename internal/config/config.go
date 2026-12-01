@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -8,10 +9,13 @@ import (
 )
 
 type Config struct {
-	HTTPAddr string
+	HTTPAddr    string
+	DatabaseURL string
 }
 
 func Load() (Config, error) {
+
+	// LOAD HTTP ADDR
 	addr, exists := os.LookupEnv("HTTP_ADDR")
 	if !exists {
 		addr = ":8080"
@@ -29,5 +33,11 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("HTTP_ADDR port must be between 1 and 65535; got %q", port)
 	}
 
-	return Config{HTTPAddr: addr}, nil
+	// LOAD DATABASE URL
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		return Config{}, errors.New("DATABASE_URL is required")
+	}
+
+	return Config{HTTPAddr: addr, DatabaseURL: databaseURL}, nil
 }

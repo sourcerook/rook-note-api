@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/joho/godotenv"
 	"github.com/sourcerook/rook-note-api/internal/config"
+	"github.com/sourcerook/rook-note-api/internal/database"
 )
 
 func main() {
@@ -23,6 +25,17 @@ func main() {
 		log.Fatalf("load configuration: %v", err)
 	}
 
+	dbCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+
+	db, err := database.Open(dbCtx, cfg.DatabaseURL)
+	cancel()
+
+	if err != nil {
+		log.Fatalf("connect database: %v", err)
+	}
+
+	log.Println("PostgreSQL connected")
+
 	server := &http.Server{
 		Addr:              cfg.HTTPAddr,
 		Handler:           routes(),
@@ -31,7 +44,11 @@ func main() {
 
 	fmt.Printf("Starting Rook Note API on %s", server.Addr)
 
-	if err := serve(server); err != nil {
+	err = serve(server)
+
+	db.Close()
+
+	if err != nil {
 		log.Fatalf("server: %v", err)
 	}
 }
